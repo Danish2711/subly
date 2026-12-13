@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subly · Stop paying for things you forgot you had</title>
+<meta name="description" content="Track every subscription and recurring payment, get alerts before free trials end, see your true monthly burn, and follow plain-English cancellation steps for the worst offenders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117; --bg-2:#161c25; --card:#1a2230; --card-2:#222b3a;
+    --ink:#e8edf4; --ink-2:#8b95a5; --ink-3:#5e6877;
+    --line:#2a3343; --line-2:#222a38;
+    --brand:#ff6b6b; --brand-2:#ff8a8a; --brand-ink:#1a0d0d;
+    --coral:#ff8a5b; --gold:#f5b955; --mint:#4ade80; --sky:#5eb3f5; --violet:#a78bfa;
+    --ok:#4ade80; --warn:#f5b955; --bad:#ff6b6b;
+    --shadow:0 4px 16px -4px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.3);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+    background-image:
+      radial-gradient(50rem 50rem at 100% -10%, rgba(255,107,107,.08), transparent 60%),
+      radial-gradient(40rem 40rem at -10% 110%, rgba(94,179,245,.05), transparent 55%);
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:24px 18px 80px}
+  header.top{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:6px 2px 22px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .logo{
+    width:42px; height:42px; border-radius:12px;
+    background:linear-gradient(140deg,#ff6b6b,#ff8a8a);
+    display:grid; place-items:center; color:#1a0d0d; font-weight:900; font-size:20px;
+    box-shadow:0 6px 16px -6px rgba(255,107,107,.55);
+  }
+  .brand h1{font-size:19px; margin:0; letter-spacing:-.02em; font-weight:900}
+  .brand p{margin:1px 0 0; font-size:12.5px; color:var(--ink-2)}
+  .cur-switch{display:inline-flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; font-size:13px}
+  .cur-switch button{border:0; background:transparent; padding:6px 12px; border-radius:999px; font-weight:600; color:var(--ink-2); cursor:pointer; font-family:inherit}
+  .cur-switch button.active{background:var(--brand); color:var(--brand-ink)}
+
+  /* Hero stats */
+  .hero{
+    background:linear-gradient(160deg,var(--card),var(--card-2));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .hero-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:24px; align-items:center}
+  .hero h2{margin:0 0 6px; font-size:24px; letter-spacing:-.02em; line-height:1.2}
+  .hero p.lead{margin:0 0 16px; color:var(--ink-2); font-size:14px; max-width:520px}
+  .burn-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px; text-align:center;
+  }
+  .burn-card .lbl{font-size:11px; color:var(--ink-2); text-transform:uppercase; letter-spacing:.08em; font-weight:600}
+  .burn-card .amt{font-size:38px; font-weight:900; letter-spacing:-.03em; margin-top:4px; line-height:1; font-family:"JetBrains Mono",monospace}
+  .burn-card .sub{font-size:12px; color:var(--ink-2); margin-top:6px}
+  .burn-card .yr{color:var(--gold); font-weight:600}
+  .burn-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+  .burn-mini{background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; text-align:center}
+  .burn-mini .l{font-size:10.5px; color:var(--ink-2); text-transform:uppercase; letter-spacing:.06em; font-weight:600}
+  .burn-mini .a{font-size:18px; font-weight:800; margin-top:2px; font-family:"JetBrains Mono",monospace}
+
+  /* Toolbar */
+  .toolbar{display:flex; gap:10px; align-items:center; margin:18px 0 14px; flex-wrap:wrap}
+  .toolbar h3{margin:0 auto 0 0; font-size:16px; letter-spacing:-.01em}
+  .btn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    padding:9px 14px; border-radius:10px; font-weight:600; font-size:13.5px;
+    cursor:pointer; font-family:inherit; box-shadow:var(--shadow); transition:transform .08s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+  .btn-ghost{background:transparent; box-shadow:none}
+  .btn-sm{padding:6px 10px; font-size:12.5px; border-radius:8px}
+  .filter-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .chip{
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2);
+    padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .chip.active{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+
+  /* Sub cards */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px}
+  .sub-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+    transition:transform .12s ease, box-shadow .2s;
+  }
+  .sub-card:hover{transform:translateY(-2px); box-shadow:0 4px 16px -4px rgba(0,0,0,.55),0 14px 32px -14px rgba(0,0,0,.4)}
+  .sub-card .ribbon{position:absolute; inset-inline-end:0; top:0; width:5px; height:100%}
+  .sub-card.ok .ribbon{background:var(--ok)} .sub-card.warn .ribbon{background:var(--warn)} .sub-card.bad .ribbon{background:var(--bad)} .sub-card.trial .ribbon{background:var(--violet)}
+  .sub-head{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+  .sub-ic{
+    width:40px;height:40px;border-radius:10px; display:grid; place-items:center;
+    font-weight:800; font-size:16px; color:#fff; flex-shrink:0;
+  }
+  .sub-name{font-weight:700; font-size:15px; line-height:1.2}
+  .sub-cat{font-size:11.5px; color:var(--ink-2); margin-top:1px}
+  .sub-price{margin-left:auto; text-align:end}
+  .sub-price .p{font-size:18px; font-weight:800; font-family:"JetBrains Mono",monospace; letter-spacing:-.02em}
+  .sub-price .cyc{font-size:11px; color:var(--ink-2)}
+  .sub-meta{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-2); padding-top:10px; border-top:1px dashed var(--line); gap:8px}
+  .sub-meta strong{color:var(--ink); font-weight:600}
+  .badge{
+    display:inline-block; font-size:10.5px; font-weight:700; padding:3px 7px; border-radius:5px;
+    text-transform:uppercase; letter-spacing:.05em;
+  }
+  .badge.ok{background:rgba(74,222,128,.15); color:var(--ok)}
+  .badge.warn{background:rgba(245,185,85,.15); color:var(--warn)}
+  .badge.bad{background:rgba(255,107,107,.15); color:var(--bad)}
+  .badge.trial{background:rgba(167,139,250,.15); color:var(--violet)}
+  .sub-actions{display:flex; gap:6px; margin-top:12px; flex-wrap:wrap}
+  .cancel-dots{display:inline-flex; gap:2px; margin-inline-start:6px; vertical-align:middle}
+  .cancel-dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+  .cancel-dot.on{background:var(--bad)}
+
+  .empty{text-align:center; padding:48px 20px; border:2px dashed var(--line); border-radius:var(--radius); color:var(--ink-2); background:var(--card)}
+  .empty .em{font-size:38px; margin-bottom:6px}
+
+  /* Category breakdown */
+  .cat-panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); margin-top:20px}
+  .cat-panel h3{margin:0 0 14px; font-size:15px}
+  .cat-bar-row{display:flex; align-items:center; gap:12px; margin-bottom:10px; font-size:13px}
+  .cat-bar-row .n{flex:0 0 110px; color:var(--ink-2)}
+  .cat-bar-track{flex:1; height:10px; background:var(--bg-2); border-radius:5px; overflow:hidden}
+  .cat-bar-fill{height:100%; border-radius:5px}
+  .cat-bar-row .v{flex:0 0 90px; text-align:end; font-family:"JetBrains Mono",monospace; font-weight:600; font-size:12.5px}
+
+  /* Modal */
+  .modal-back{position:fixed; inset:0; background:rgba(8,12,18,.7); display:none; place-items:center; padding:20px; z-index:50}
+  .modal-back.show{display:grid}
+  .modal{background:var(--card); border:1px solid var(--line); border-radius:18px; max-width:540px; width:100%; padding:24px; box-shadow:0 30px 80px -20px rgba(0,0,0,.6); max-height:92vh; overflow:auto}
+  .modal h3{margin:0 0 4px; font-size:19px}
+  .modal .hint{margin:0 0 18px; font-size:13px; color:var(--ink-2)}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:12.5px; font-weight:600; margin-bottom:6px}
+  .field input, .field select, .field textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+    background:var(--bg-2); color:var(--ink); font-family:inherit; font-size:14px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(255,107,107,.15)}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end; margin-top:8px}
+
+  /* Cancel guide modal */
+  .guide-modal{max-width:560px}
+  .guide-step{padding:14px; background:var(--bg-2); border:1px solid var(--line); border-radius:10px; margin-bottom:10px}
+  .guide-step .num{display:inline-grid; place-items:center; width:24px; height:24px; background:var(--brand); color:var(--brand-ink); border-radius:50%; font-weight:800; font-size:12px; margin-inline-end:8px}
+  .guide-step .t{font-weight:600; font-size:13.5px}
+  .guide-step .d{font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.5}
+  .difficulty{display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(255,107,107,.08); border:1px solid rgba(255,107,107,.25); border-radius:10px; margin-bottom:14px; font-size:13px}
+  .difficulty .ic{font-size:18px}
+
+  /* Toast */
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--brand); color:var(--brand-ink); padding:11px 18px; border-radius:11px; font-size:13.5px; font-weight:600; box-shadow:0 12px 30px -8px rgba(0,0,0,.5); opacity:0; transition:all .25s; z-index:100; pointer-events:none}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  footer{margin-top:40px; text-align:center; color:var(--ink-3); font-size:12.5px}
+  footer a{color:var(--brand-2); text-decoration:none}
+
+  @media(max-width:760px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero h2{font-size:20px}
+    .burn-card .amt{font-size:32px}
+    .row3{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">S</div>
+      <div>
+        <h1>Subly</h1>
+        <p>Stop paying for things you forgot you had</p>
+      </div>
+    </div>
+    <div class="cur-switch" role="group" aria-label="Currency">
+      <button data-cur="USD" class="active" type="button">$ USD</button>
+      <button data-cur="GBP" type="button">£ GBP</button>
+      <button data-cur="EUR" type="button">€ EUR</button>
+      <button data-cur="INR" type="button">₹ INR</button>
+      <button data-cur="AUD" type="button">A$ AUD</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <h2>You're probably bleeding money right now.</h2>
+        <p class="lead">The average person forgets they're paying for 3–5 subscriptions they no longer use. Subly tracks every recurring charge, warns you before a free trial turns into a bill, and shows the real monthly burn — plus plain-English cancellation steps for the services that hide the cancel button.</p>
+        <div class="burn-row">
+          <div class="burn-mini"><div class="l">Monthly burn</div><div class="a" id="hMonth">—</div></div>
+          <div class="burn-mini"><div class="l">Annual burn</div><div class="a" id="hYear">—</div></div>
+        </div>
+      </div>
+      <div class="burn-card">
+        <div class="lbl">Your true recurring spend</div>
+        <div class="amt" id="bigAmt">—</div>
+        <div class="sub"><span id="bigSub">per month</span> · <span class="yr" id="bigYear">—</span>/yr</div>
+        <div class="burn-row">
+          <div class="burn-mini"><div class="l">Trials ending &lt;7d</div><div class="a" id="hTrials" style="color:var(--violet)">0</div></div>
+          <div class="burn-mini"><div class="l">Charges &lt;7d</div><div class="a" id="hCharges" style="color:var(--warn)">0</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <h3 id="subCount">Your subscriptions</h3>
+    <button class="btn btn-primary" id="addBtn" type="button">+ Add subscription</button>
+  </div>
+
+  <div class="filter-row" id="filters">
+    <button class="chip active" data-f="all">All</button>
+    <button class="chip" data-f="trial">Trials</button>
+    <button class="chip" data-f="soon">Charging &lt;7d</button>
+    <button class="chip" data-f="unused">Marked unused</button>
+  </div>
+
+  <div class="grid" id="cards"></div>
+  <div class="empty" id="empty" style="display:none">
+    <div class="em">💳</div>
+    <div>No subscriptions yet</div>
+    <p style="font-size:13px; margin-top:4px">Add the ones you can think of — then check your bank statement for the rest. Most people forget 3–5.</p>
+  </div>
+
+  <section class="cat-panel" id="catPanel" style="display:none">
+    <h3>Where your money goes</h3>
+    <div id="catBars"></div>
+  </section>
+
+  <footer>
+    <p>All data stays in your browser. No bank connection, no signup, no selling your habits.</p>
+    <p style="margin-top:6px">Cancellation difficulty ratings compiled from r/whoop, r/Costco, r/software and Consumer Reports dark-pattern audits.</p>
+  </footer>
+</div>
+
+<!-- Add/Edit modal -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Add subscription</h3>
+    <p class="hint">Fill what you know. Even just a name + price + next charge date is enough.</p>
+
+    <div class="field">
+      <label>Name</label>
+      <input id="fName" type="text" placeholder="e.g. Netflix, Adobe CC, gym, NYT" autocomplete="off">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Price</label>
+        <input id="fPrice" type="number" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>Billing cycle</label>
+        <select id="fCycle">
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="quarterly">Quarterly</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Next charge date</label>
+        <input id="fNext" type="date">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="fCat">
+          <option>Streaming</option>
+          <option>Music</option>
+          <option>News</option>
+          <option>Software</option>
+          <option>Cloud / storage</option>
+          <option>Productivity</option>
+          <option>Health / fitness</option>
+          <option>Gaming</option>
+          <option>Education</option>
+          <option>Shopping (Prime etc.)</option>
+          <option>Utilities</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Is this a free trial? (optional)</label>
+      <select id="fTrial">
+        <option value="no">No, regular subscription</option>
+        <option value="yes">Yes — trial converts to paid on next charge</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Cancellation difficulty</label>
+      <select id="fDiff">
+        <option value="1">1 — Easy (one click in settings)</option>
+        <option value="2">2 — A few clicks</option>
+        <option value="3">3 — Have to navigate menus</option>
+        <option value="4">4 — Have to call or chat with retention</option>
+        <option value="5">5 — Dark pattern / nearly impossible</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBtn" type="button">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel guide modal -->
+<div class="modal-back" id="guideBack">
+  <div class="modal guide-modal" role="dialog" aria-modal="true">
+    <h3 id="guideTitle">Cancel guide</h3>
+    <p class="hint" id="guideHint"></p>
+    <div class="difficulty" id="guideDiff"></div>
+    <div id="guideSteps"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="markUnusedBtn" type="button">Mark as unused</button>
+      <button class="btn btn-primary" id="guideCloseBtn" type="button">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const KEY="subly.v1";
+let state={subs:[], cur:"USD", filter:"all"};
+const SYMBOLS={USD:"$", GBP:"£", EUR:"€", INR:"₹", AUD:"A$"};
+const RATE_TO_USD={USD:1, GBP:1.27, EUR:1.08, INR:0.012, AUD:0.66};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)); if(s){state=Object.assign(state,s);}}catch(e){}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);}
+
+const CUR_FMT={USD:"en-US",GBP:"en-GB",EUR:"de-DE",INR:"en-IN",AUD:"en-AU"};
+function fmt(amt){
+  const sym=SYMBOLS[state.cur];
+  const n=new Intl.NumberFormat(CUR_FMT[state.cur],{maximumFractionDigits:2}).format(amt);
+  return sym+n;
+}
+function toCur(usd){return usd/RATE_TO_USD[state.cur];}
+
+function cycleMultiplier(c){
+  return {weekly:4.345, monthly:1, yearly:1/12, quarterly:1/3}[c]||1;
+}
+function monthlyUSD(sub){return sub.priceUsd*cycleMultiplier(sub.cycle);}
+
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const d=new Date(dateStr+"T00:00:00"); const now=new Date(); now.setHours(0,0,0,0);
+  return Math.round((d-now)/86400000);
+}
+
+/* Cancel guides — real dark-pattern notes sourced from Reddit */
+const GUIDES={
+  netflix:{diff:1, steps:[
+    "Log in at netflix.com/cancelplan",
+    "Click 'Finish Cancellation' — done. Netflix is one of the few that doesn't fight you.",
+    "You keep access until the end of your billing period."
+  ]},
+  amazon:{diff:3, steps:[
+    "Go to amazon.com (or .co.uk/.in/.com.au) → Account → Memberships & Subscriptions",
+    "Click 'Manage Subscription' next to Prime — NOT 'Manage Prime Membership' (they hide it)",
+    "Click 'End' / 'Cancel' in the bottom-right of the side panel",
+    "Amazon will show 2–3 retention screens. Click through all of them.",
+    "You keep Prime benefits until the end of the period you've paid for."
+  ]},
+  adobe:{diff:5, steps:[
+    "DO NOT just stop paying — Adobe charges a 50% cancellation fee on annual plans.",
+    "Log in at account.adobe.com → Plans → Manage Plan",
+    "If within 14 days of purchase: full refund, no fee. Use this.",
+    "Otherwise: the only clean escapes are (a) wait until your annual renewal month, or (b) prove you're moving to a country where the service isn't offered.",
+    "Live chat is faster than phone. Be firm, refuse the retention offer."
+  ]},
+  whoop:{diff:5, steps:[
+    "There is no cancel button in the app or website (r/whoop dark pattern).",
+    "You MUST contact support via chat at support.whoop.com or email",
+    "They will offer retention deals 2–3 times. Refuse each explicitly.",
+    "Take a screenshot of the confirmation — users report charges continuing after 'cancel'.",
+    "If still charged: dispute via your card issuer with the screenshot."
+  ]},
+  gym:{diff:4, steps:[
+    "Most gym contracts (especially chain gyms) require written notice 30 days before your billing date.",
+    "Get the cancellation form from the front desk OR their corporate site — email is often rejected.",
+    "Send via certified mail if US, recorded delivery if UK. Keep the receipt.",
+    "If they claim you're locked into a 12-month term: check your contract for the cooling-off period (14 days UK, 3–10 days US states vary)."
+  ]},
+  default:{diff:0, steps:[
+    "Look in the service's Settings → Billing or Account → Subscription",
+    "If there's no cancel button, search '[service name] cancel subscription' — someone has documented it",
+    "If they require contact: use live chat, not phone (you get a transcript)",
+    "Refuse every retention offer explicitly. Screenshot the confirmation.",
+    "If charges continue: dispute with your card issuer within 60 days."
+  ]}
+}
+function guideFor(name){
+  const n=name.toLowerCase();
+  if(n.includes("netflix")) return GUIDES.netflix;
+  if(n.includes("prime")||n.includes("amazon")) return GUIDES.amazon;
+  if(n.includes("adobe")||n.includes("creative")) return GUIDES.adobe;
+  if(n.includes("whoop")) return GUIDES.whoop;
+  if(n.includes("gym")||n.includes("fitness")||n.includes("crunch")||n.includes("planet")) return GUIDES.gym;
+  return GUIDES.default;
+}
+
+/* Render */
+function render(){
+  // hero stats
+  const monthly=state.subs.reduce((s,x)=>s+monthlyUSD(x),0);
+  document.getElementById("hMonth").textContent=fmt(toCur(monthly));
+  document.getElementById("hYear").textContent=fmt(toCur(monthly*12));
+  document.getElementById("bigAmt").textContent=fmt(toCur(monthly));
+  document.getElementById("bigYear").textContent=fmt(toCur(monthly*12))+"/yr";
+  document.getElementById("bigSub").textContent="per month · "+state.cur;
+
+  let trials=0, charges=0;
+  state.subs.forEach(s=>{
+    const d=daysUntil(s.next);
+    if(s.isTrial && d!==null && d>=0 && d<7) trials++;
+    if(d!==null && d>=0 && d<7) charges++;
+  });
+  document.getElementById("hTrials").textContent=trials;
+  document.getElementById("hCharges").textContent=charges;
+
+  // cards
+  const grid=document.getElementById("cards");
+  const empty=document.getElementById("empty");
+  grid.innerHTML="";
+  document.getElementById("subCount").textContent=state.subs.length===0?"Your subscriptions":`${state.subs.length} subscription${state.subs.length===1?"":"s"}`;
+
+  let filtered=state.subs;
+  if(state.filter==="trial") filtered=filtered.filter(s=>s.isTrial);
+  else if(state.filter==="soon") filtered=filtered.filter(s=>{const d=daysUntil(s.next); return d!==null && d>=0 && d<7;});
+  else if(state.filter==="unused") filtered=filtered.filter(s=>s.unused);
+
+  if(state.subs.length===0){
+    empty.style.display="block";
+    document.getElementById("catPanel").style.display="none";
+  } else {
+    empty.style.display="none";
+    document.getElementById("catPanel").style.display="block";
+  }
+
+  filtered.forEach(s=>{
+    const d=daysUntil(s.next);
+    let cls="ok"; let badge=null;
+    if(s.isTrial){cls="trial"; badge=["trial","Trial"];}
+    if(d!==null){
+      if(d<0){cls="bad"; badge=["bad","Overdue?"];}
+      else if(d<7){cls="bad"; badge=["bad",`In ${d}d`];}
+      else if(d<14){cls="warn"; badge=["warn",`In ${d}d`];}
+    }
+    if(s.unused && cls==="ok"){cls="warn"; badge=["warn","Unused"];}
+
+    const initials=(s.name||"?").trim().slice(0,2).toUpperCase();
+    const colors=["#e50914","#ff9900","#ff6b6b","#5eb3f5","#4ade80","#a78bfa","#f5b955","#ff8a5b","#3ddc97","#fa6e7c"];
+    const colorIdx=(s.name||"").charCodeAt(0)%colors.length;
+    const color=colors[colorIdx];
+    const diff=s.difficulty||1;
+    let diffDots="";
+    for(let i=1;i<=5;i++) diffDots+=`<span class="cancel-dot ${i<=diff?"on":""}"></span>`;
+
+    const nextFmt=d===null?"—":(d<0?`Was ${Math.abs(d)}d ago`:new Date(s.next+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}));
+    const card=document.createElement("div");
+    card.className="sub-card "+cls;
+    card.innerHTML=`
+      <div class="ribbon"></div>
+      <div class="sub-head">
+        <div class="sub-ic" style="background:${color}">${initials}</div>
+        <div>
+          <div class="sub-name">${escapeHtml(s.name)} ${badge?`<span class="badge ${badge[0]}">${badge[1]}</span>`:""}</div>
+          <div class="sub-cat">${s.category}${s.isTrial?" · trial":""}</div>
+        </div>
+        <div class="sub-price">
+          <div class="p">${fmt(toCur(s.priceUsd))}</div>
+          <div class="cyc">/${s.cycle.slice(0,3)}</div>
+        </div>
+      </div>
+      <div class="sub-meta">
+        <span>Next: <strong>${nextFmt}</strong></span>
+        <span>Cancel: <strong>${diff}/5</strong> <span class="cancel-dots">${diffDots}</span></span>
+      </div>
+      <div class="sub-actions">
+        <button class="btn btn-sm" data-act="guide" data-id="${s.id}">Cancel guide</button>
+        <button class="btn btn-sm btn-ghost" data-act="toggle" data-id="${s.id}">${s.unused?"Mark used":"Mark unused"}</button>
+        <button class="btn btn-sm btn-ghost" data-act="edit" data-id="${s.id}">Edit</button>
+        <button class="btn btn-sm btn-ghost" data-act="del" data-id="${s.id}">Delete</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  renderCats(monthly);
+}
+function escapeHtml(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function renderCats(totalMonthly){
+  const cats={};
+  state.subs.forEach(s=>{
+    const m=monthlyUSD(s);
+    cats[s.category]=(cats[s.category]||0)+m;
+  });
+  const arr=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const max=arr[0]?arr[0][1]:1;
+  const palette=["#ff6b6b","#ff8a5b","#f5b955","#4ade80","#5eb3f5","#a78bfa","#3ddc97","#fa6e7c","#ffd166"];
+  const wrap=document.getElementById("catBars");
+  wrap.innerHTML="";
+  arr.forEach(([cat,amt],i)=>{
+    const pct=Math.round(amt/max*100);
+    const row=document.createElement("div");
+    row.className="cat-bar-row";
+    row.innerHTML=`
+      <div class="n">${cat}</div>
+      <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%; background:${palette[i%palette.length]}"></div></div>
+      <div class="v">${fmt(toCur(amt))}/mo</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+/* Modal */
+const modalBack=document.getElementById("modalBack");
+let editingId=null;
+function openModal(sub){
+  editingId=sub?sub.id:null;
+  document.getElementById("modalTitle").textContent=sub?"Edit subscription":"Add subscription";
+  document.getElementById("fName").value=sub?sub.name:"";
+  document.getElementById("fPrice").value=sub?(sub.priceUsd*RATE_TO_USD[sub.cur||state.cur]).toFixed(2):"";
+  document.getElementById("fCycle").value=sub?sub.cycle:"monthly";
+  document.getElementById("fNext").value=sub?sub.next:"";
+  document.getElementById("fCat").value=sub?sub.category:"Streaming";
+  document.getElementById("fTrial").value=sub&&sub.isTrial?"yes":"no";
+  document.getElementById("fDiff").value=sub?(sub.difficulty||1):1;
+  modalBack.classList.add("show");
+  setTimeout(()=>document.getElementById("fName").focus(),50);
+}
+function closeModal(){modalBack.classList.remove("show"); editingId=null;}
+document.getElementById("addBtn").addEventListener("click",()=>openModal(null));
+document.getElementById("cancelBtn").addEventListener("click",closeModal);
+modalBack.addEventListener("click",e=>{if(e.target===modalBack) closeModal();});
+
+document.getElementById("saveBtn").addEventListener("click",()=>{
+  const name=document.getElementById("fName").value.trim();
+  const price=parseFloat(document.getElementById("fPrice").value);
+  if(!name){toast("Enter a name"); return;}
+  if(isNaN(price)||price<0){toast("Enter a price"); return;}
+  const priceUsd=price*RATE_TO_USD[state.cur];
+  const sub={
+    id:editingId||uid(),
+    name,
+    priceUsd,
+    cur:state.cur,
+    cycle:document.getElementById("fCycle").value,
+    next:document.getElementById("fNext").value,
+    category:document.getElementById("fCat").value,
+    isTrial:document.getElementById("fTrial").value==="yes",
+    difficulty:parseInt(document.getElementById("fDiff").value,10),
+    unused:false,
+  };
+  if(editingId){
+    const idx=state.subs.findIndex(s=>s.id===editingId);
+    if(idx>=0){sub.unused=state.subs[idx].unused; state.subs[idx]=sub;}
+  } else state.subs.push(sub);
+  save(); closeModal(); render(); toast("Saved");
+});
+
+/* Card actions */
+document.getElementById("cards").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-act]"); if(!btn) return;
+  const id=btn.dataset.id; const act=btn.dataset.act;
+  const sub=state.subs.find(s=>s.id===id); if(!sub) return;
+  if(act==="edit") openModal(sub);
+  else if(act==="del"){
+    if(confirm(`Delete ${sub.name}?`)){state.subs=state.subs.filter(s=>s.id!==id); save(); render();}
+  } else if(act==="toggle"){
+    sub.unused=!sub.unused; save(); render();
+    toast(sub.unused?"Marked unused":"Marked in use");
+  } else if(act==="guide") openGuide(sub);
+});
+
+/* Guide */
+const guideBack=document.getElementById("guideBack");
+let guideSub=null;
+function openGuide(sub){
+  guideSub=sub;
+  const g=guideFor(sub.name);
+  document.getElementById("guideTitle").textContent=`Cancel · ${sub.name}`;
+  document.getElementById("guideHint").textContent=g===GUIDES.default?`General cancellation steps for ${sub.name}. The harder it is, the more leverage the company thinks it has over you.`:`Specific dark-pattern notes for ${sub.name}.`;
+  const diffTxt=["—","Easy","A few clicks","Menu digging","Call or chat","Dark pattern / very hard"][g.diff];
+  document.getElementById("guideDiff").innerHTML=`<span class="ic">${"⚠️".repeat(Math.min(g.diff,3))||"✅"}</span> <strong>Difficulty: ${g.diff}/5 — ${diffTxt}.</strong>`;
+  const steps=document.getElementById("guideSteps");
+  steps.innerHTML="";
+  g.steps.forEach((s,i)=>{
+    const d=document.createElement("div"); d.className="guide-step";
+    d.innerHTML=`<div><span class="num">${i+1}</span><span class="t">${s}</span></div>`;
+    steps.appendChild(d);
+  });
+  guideBack.classList.add("show");
+}
+document.getElementById("guideCloseBtn").addEventListener("click",()=>guideBack.classList.remove("show"));
+document.getElementById("markUnusedBtn").addEventListener("click",()=>{
+  if(guideSub){guideSub.unused=true; save(); render(); toast("Marked unused — keep it visible until you actually cancel");}
+});
+guideBack.addEventListener("click",e=>{if(e.target===guideBack) guideBack.classList.remove("show");});
+
+/* Currency + filters */
+document.querySelectorAll(".cur-switch button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    state.cur=b.dataset.cur; save();
+    document.querySelectorAll(".cur-switch button").forEach(x=>x.classList.toggle("active",x===b));
+    render();
+  });
+});
+document.querySelectorAll("#filters .chip").forEach(c=>{
+  c.addEventListener("click",()=>{
+    state.filter=c.dataset.f;
+    document.querySelectorAll("#filters .chip").forEach(x=>x.classList.toggle("active",x===c));
+    render();
+  });
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+/* Seed sample data (only first load) */
+function seedIfEmpty(){
+  if(localStorage.getItem(KEY)) return;
+  const today=new Date();
+  const inDays=n=>{const d=new Date(today); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);};
+  state.subs=[
+    {id:uid(), name:"Netflix", priceUsd:15.49*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(4), category:"Streaming", isTrial:false, difficulty:1, unused:false},
+    {id:uid(), name:"Amazon Prime", priceUsd:14.99*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(18), category:"Shopping (Prime etc.)", isTrial:false, difficulty:3, unused:false},
+    {id:uid(), name:"Adobe Creative Cloud", priceUsd:59.99*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(22), category:"Software", isTrial:false, difficulty:5, unused:true},
+    {id:uid(), name:"Whoop", priceUsd:30*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(2), category:"Health / fitness", isTrial:false, difficulty:5, unused:false},
+    {id:uid(), name:"NYT Cooking", priceUsd:5*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(6), category:"News", isTrial:true, difficulty:2, unused:false},
+    {id:uid(), name:"iCloud 200GB", priceUsd:2.99*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(11), category:"Cloud / storage", isTrial:false, difficulty:1, unused:false},
+    {id:uid(), name:"Crunch Fitness", priceUsd:29.99*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(28), category:"Health / fitness", isTrial:false, difficulty:4, unused:true},
+    {id:uid(), name:"Spotify Premium", priceUsd:11.99*RATE_TO_USD.USD, cur:"USD", cycle:"monthly", next:inDays(14), category:"Music", isTrial:false, difficulty:1, unused:false},
+  ];
+  save();
+}
+
+/* Init */
+load();
+// sync currency buttons
+document.querySelectorAll(".cur-switch button").forEach(b=>b.classList.toggle("active",b.dataset.cur===state.cur));
+seedIfEmpty();
+render();
+</script>
+</body>
+</html>
